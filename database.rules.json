@@ -2,8 +2,8 @@
   "rules": {
     "animaplays": {
       "posts": {
-        ".read": "auth != null && auth.token.email_verified == true && auth.token.email == 'kingveio.contato@gmail.com'",
-        ".write": "auth != null && auth.token.email_verified == true && auth.token.email == 'kingveio.contato@gmail.com'",
+        ".read": "auth != null && auth.token.email_verified == true && auth.token.email == 'animaplay.contato@gmail.com'",
+        ".write": "auth != null && auth.token.email_verified == true && auth.token.email == 'animaplay.contato@gmail.com'",
         ".indexOn": ["updatedAt", "status"],
         "$slug": {
           ".validate": "newData.hasChildren(['slug', 'title']) && newData.child('slug').isString() && newData.child('title').isString() && newData.child('slug').val() === $slug && newData.child('title').val().matches(/\\S/)"
