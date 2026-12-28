@@ -152,6 +152,18 @@ img{display:block;max-width:100%}
 .episode-item .btn-play{background:none;border:2px solid #555;color:#fff;border-radius:50%;width:36px;height:36px;font-size:13px;cursor:pointer;flex-shrink:0}
 .episode-item:hover .btn-play{border-color:#e50914;color:#e50914}
 .ap-watch-main{display:inline-block;background:#e50914;color:#fff;border-radius:8px;padding:10px 18px;font-weight:700;text-decoration:none;margin-top:14px}
+.ap-report-link{display:inline-block;margin:0 0 6px;font-size:12px;color:#9a9a9a;text-decoration:underline;cursor:pointer}
+.ap-report-link:hover{color:#e50914}
+.ap-video-msg{padding:36px 16px;text-align:center;color:#bbb}
+.ap-video-msg p{margin-bottom:8px}
+.ap-video-msg .ap-video-sub{font-size:13px;color:#888}
+.ap-report-btn{margin-top:8px;background:#e50914;color:#fff;border:none;border-radius:8px;padding:10px 16px;font-weight:700;cursor:pointer}
+.ap-comments{margin-top:30px;padding-top:4px;border-top:1px solid rgba(255,255,255,.08)}
+.ap-comments-hint{font-size:13px;color:#9a9a9a;line-height:1.6;margin-bottom:14px}
+.ap-comments #disqus_thread{min-height:120px}
+.ap-report-tip{display:none;background:rgba(229,9,20,.12);border:1px solid rgba(229,9,20,.45);border-radius:8px;padding:10px 12px;font-size:13px;color:#ffd7d9;line-height:1.5;margin-bottom:12px}
+.ap-comments-fallback{display:none;background:#141414;border:1px solid #2a2a2a;border-radius:10px;padding:16px;font-size:13px;color:#bbb;line-height:1.6}
+.ap-comments-fallback a{color:#e50914;font-weight:700}
 
 /* RESPONSIVE */
 @media(max-width:1024px){.top-layout{grid-template-columns:1fr;padding:170px 20px 0}.post-layout{grid-template-columns:1fr;padding:0 20px 60px}.top-layout .carousel .anime-card{flex-basis:calc((100% - 36px)/4)}.carousel-btn{display:none}.genre-rows{padding:10px 0 0}.carousel-wrapper{padding:0 20px}.section-title{padding:0 16px}}
@@ -713,8 +725,32 @@ var AP = (function () {
           b.classList.toggle('active', parseInt(b.getAttribute('data-srv'), 10) === srv);
         });
       } else {
-        box.innerHTML = '<div style="padding:40px;text-align:center;color:#666">Video indisponivel no momento</div>';
+        box.innerHTML = '<div class="ap-video-msg"><p>Video indisponivel no momento.</p><p class="ap-video-sub">Esse link pode estar fora do ar. Avise nos comentarios para a gente corrigir.</p><button type="button" class="ap-report-btn">Avisar nos comentarios</button></div>';
+        var rb = box.querySelector('.ap-report-btn');
+        if (rb) rb.addEventListener('click', reportBroken);
       }
+    }
+    // Monta uma mensagem pronta (e copia, se o navegador permitir) para o espectador colar nos comentarios.
+    function reportBroken() {
+      var ep = d.episodes[cur];
+      var vids = (typeof ep === 'object' && ep && ep.videos) ? ep.videos.filter(function (v) { return v && v.url; }) : [];
+      var srvName = (vids[srv] && vids[srv].name) ? (' [' + vids[srv].name + ']') : '';
+      var epTitle = (typeof ep === 'object' && ep && ep.title) ? ep.title : ('Episodio ' + (cur + 1));
+      var msg = 'Link indisponivel: ' + (d.title || '') + ' - ' + epTitle + srvName + ' (Blogger)';
+      var tip = document.getElementById('apReportTip');
+      var copied = false;
+      function mark() {
+        if (!tip) return;
+        tip.innerHTML = 'Mensagem pronta: <strong>' + esc(msg) + '</strong> - copie e cole no campo de comentarios abaixo (ou escreva com suas palavras).' + (copied ? ' <span style="color:#4ade80">&#10003; Copiada!</span>' : '');
+        tip.style.display = 'block';
+      }
+      try {
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(msg).then(function () { copied = true; mark(); }).catch(function () { mark(); });
+        } else { mark(); }
+      } catch (e) { mark(); }
+      var c = document.getElementById('apComments');
+      if (c && c.scrollIntoView) c.scrollIntoView({ behavior: 'smooth', block: 'start' });
     }
     function render() {
       var pills = (d.genres || []).map(function (g) { return '<span>' + esc(g) + '</span>'; }).join('');
@@ -738,6 +774,7 @@ var AP = (function () {
       h += '<span id="epLabel">' + esc((typeof ep === 'object' && ep && ep.title) ? ep.title : ('Episodio ' + (cur + 1))) + ' &#183; ' + (cur + 1) + '/' + d.episodes.length + '</span>';
       h += '<button id="btnNext" class="primary"' + (cur >= d.episodes.length - 1 ? ' disabled' : '') + '>Proximo &#8250;</button>';
       h += '</div>';
+      h += '<a href="#apComments" class="ap-report-link" data-report="1">Problema com este episodio? Avise nos comentarios</a>';
       h += '<div class="section-label">Episodios</div>';
       h += '<div class="episode-list">';
       d.episodes.forEach(function (e, i) {
@@ -753,7 +790,11 @@ var AP = (function () {
       h += '</div>';
       h += '<div class="ap-inline-ad" id="apInlineAd"></div>';
       if (d.slug) h += '<a class="ap-watch-main" href="https://animaplays.github.io/posts/' + esc(d.slug) + '.html">Assistir no Anima Play</a>';
-      el.innerHTML = h;
+      // A area de comentarios fica fora do #apPostView para sobreviver as trocas de episodio/servidor.
+      if (!document.getElementById('apPostView')) {
+        el.innerHTML = '<div id="apPostView"></div><div id="apComments" class="ap-comments"></div>';
+      }
+      document.getElementById('apPostView').innerHTML = h;
       paintPlayer();
       (function () {
         var adEl = document.getElementById('apInlineAd');
@@ -786,6 +827,8 @@ var AP = (function () {
           if (vp && vp.scrollIntoView) vp.scrollIntoView({ behavior: 'smooth', block: 'center' });
         });
       });
+      var rl = el.querySelector('[data-report]');
+      if (rl) rl.addEventListener('click', function (e) { e.preventDefault(); reportBroken(); });
       var pv = document.getElementById('btnPrev');
       var nx = document.getElementById('btnNext');
       if (pv) pv.addEventListener('click', function () { if (cur > 0) { cur--; srv = 0; setEpUrl(cur + 1); render(); } });
@@ -796,7 +839,51 @@ var AP = (function () {
         afterFirebase(function () { if (d.slug) { try { ViewCounter.increment(d.slug).then(function () {}).catch(function () {}); } catch (e) {} } });
       }
     }
+    // Comentarios (Disqus) - mesmo shortname e mesmo identifier dos posts do site principal,
+    // entao os comentarios feitos no Blogspot aparecem tambem em animaplays.github.io e vice-versa.
+    function loadComments() {
+      var box = document.getElementById('apComments');
+      if (!box || box.getAttribute('data-loaded') === '1') return;
+      box.setAttribute('data-loaded', '1');
+      var slug = d.slug || '';
+      var pageUrl = slug ? ('https://animaplays.github.io/posts/' + slug + '.html') : window.location.href;
+      var identifier = slug || (window.location.pathname || '');
+      box.innerHTML = '<div class="section-label">Comentarios</div>' +
+        '<p class="ap-comments-hint">Encontrou algum link fora do ar ou episodio que nao carrega? Conte aqui qual episodio e servidor - assim a gente corrige mais rapido. Os comentarios sao compartilhados com o site principal.</p>' +
+        '<div id="apReportTip" class="ap-report-tip"></div>' +
+        '<div id="disqus_thread"></div>' +
+        '<div id="apDisqusFallback" class="ap-comments-fallback">Os comentarios nao carregaram - provavelmente um bloqueador de anuncios impediu o Disqus. <a href="' + esc(pageUrl) + '#disqus_thread" target="_blank" rel="noopener">Abrir os comentarios no site principal</a>.</div>';
+      function hideFallback() {
+        var fb = document.getElementById('apDisqusFallback');
+        if (fb) fb.style.display = 'none';
+      }
+      function showFallback() {
+        var fb = document.getElementById('apDisqusFallback');
+        if (fb) fb.style.display = 'block';
+      }
+      window.disqus_config = function () {
+        this.page.url = pageUrl;
+        this.page.identifier = identifier;
+        this.page.title = d.title || identifier;
+        // O Disqus espera listas de funcoes em callbacks (ex.: onReady: [fn]).
+        this.callbacks = { onReady: [hideFallback] };
+      };
+      if (!document.getElementById('ap-disqus-script')) {
+        var s = document.createElement('script');
+        s.id = 'ap-disqus-script';
+        s.src = 'https://anima-play.disqus.com/embed.js';
+        s.setAttribute('data-timestamp', +new Date());
+        s.async = true;
+        s.onerror = showFallback;
+        (document.head || document.body).appendChild(s);
+      }
+      setTimeout(function () {
+        var th = document.getElementById('disqus_thread');
+        if (th && !th.querySelector('iframe')) showFallback();
+      }, 9000);
+    }
     render();
+    loadComments();
     renderPostSidebar();
   }
 
