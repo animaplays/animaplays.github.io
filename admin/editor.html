@@ -257,7 +257,7 @@
             .then(function (d) { if (Array.isArray(d)) ALLOWED_EMAILS = d; })
             .catch(function () {});
         function isAllowedEmail(email) {
-            return ALLOWED_EMAILS.length === 0 || ALLOWED_EMAILS.indexOf(email) !== -1;
+            return ALLOWED_EMAILS.length > 0 && ALLOWED_EMAILS.indexOf(email) !== -1;
         }
 
         function setStatus(msg, kind) {
