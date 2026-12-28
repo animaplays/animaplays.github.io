@@ -1,6 +1,9 @@
 name: Sync Firebase Posts to Static HTML
 
 on:
+  schedule:
+    # Publica automaticamente os posts com status "pending" (a cada 5 min).
+    - cron: '*/5 * * * *'
   workflow_dispatch:
     inputs:
       force:
@@ -8,15 +11,19 @@ on:
         required: false
         default: 'false'
 
+concurrency:
+  group: sync-firebase-posts
+  cancel-in-progress: false
+
 jobs:
   sync:
     runs-on: ubuntu-latest
     permissions:
       contents: write
     steps:
+      # Usa o GITHUB_TOKEN automático do Actions (permissão contents: write acima).
+      # Não precisa de PAT/WORKFLOW_TOKEN para fazer push.
       - uses: actions/checkout@v4
-        with:
-          token: ${{ secrets.WORKFLOW_TOKEN }}
 
       - name: Setup Node.js
         uses: actions/setup-node@v4

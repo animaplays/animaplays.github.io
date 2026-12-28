@@ -131,7 +131,7 @@
                 <div class="user-badge">
                     <img id="userAvatar" class="user-avatar" src="" alt="">
                     <span id="userName"></span>
-                    <button class="btn-logout" onclick="doLogout()">Sair</button>
+                    <button type="button" class="btn-logout" id="btnLogout">Sair</button>
                 </div>
             </div>
         </div>
@@ -141,7 +141,7 @@
         <div class="login-card">
             <h1>Anima Play</h1>
             <p>Entre com sua conta Google para criar e publicar postagens.</p>
-            <button class="btn-google" onclick="doGoogleLogin()">
+            <button type="button" class="btn-google" id="btnGoogleLogin">
                 <svg viewBox="0 0 24 24"><path fill="#4285F4" d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92a5.06 5.06 0 0 1-2.2 3.32v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.1z"/><path fill="#34A853" d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84C3.99 20.53 7.7 23 12 23z"/><path fill="#FBBC05" d="M5.84 14.09c-.22-.66-.35-1.36-.35-2.09s.13-1.43.35-2.09V7.07H2.18C1.43 8.55 1 10.22 1 12s.43 3.45 1.18 4.93l2.85-2.22.81-.62z"/><path fill="#EA4335" d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.07l3.66 2.84c.87-2.6 3.3-4.53 6.16-4.53z"/></svg>
                 Entrar com Google
             </button>
@@ -157,13 +157,13 @@
             <h2>Nova Postagem</h2>
             <p class="form-hint">Preencha só o essencial. O slug gera sozinho. Vídeo aceita YouTube, iframe de qualquer site ou MP4.</p>
             <div class="btn-group" style="margin-top:0;margin-bottom:16px;">
-                <button class="btn-ghost" onclick="clearForm();window.scrollTo({top:0,behavior:'smooth'})">＋ Nova postagem (limpar tudo)</button>
+                <button type="button" class="btn-ghost" id="btnNewPost">＋ Nova postagem (limpar tudo)</button>
             </div>
             <div class="status-msg" id="statusMsg"></div>
 
             <div class="field-group">
                 <label>Título *</label>
-                <input type="text" id="title" placeholder="Ex: One Piece" oninput="onTitleInput()">
+                <input type="text" id="title" placeholder="Ex: One Piece">
             </div>
 
             <div class="field-group">
@@ -175,9 +175,9 @@
             <div class="field-group">
                 <label>Capa (página da postagem) — URL ou upload</label>
                 <div class="cover-row">
-                    <input type="text" id="image" placeholder="https://exemplo.com/capa.jpg" oninput="onImageInput()">
+                    <input type="text" id="image" placeholder="https://exemplo.com/capa.jpg">
                     <label class="btn-upload" for="imageFileCapa">📤 Enviar</label>
-                    <input type="file" id="imageFileCapa" accept="image/*" style="display:none" onchange="uploadImage(this,'image','coverPreview')">
+                    <input type="file" id="imageFileCapa" accept="image/*" style="display:none">
                     <img id="coverPreview" class="cover-preview" alt="Prévia da capa">
                 </div>
                 <div class="video-hint">URL externa ou envie uma imagem do computador.</div>
@@ -186,9 +186,9 @@
             <div class="field-group">
                 <label>Imagem do card (home) — URL ou upload</label>
                 <div class="cover-row">
-                    <input type="text" id="cardImage" placeholder="https://... (se vazio, usa a capa)" oninput="onCardInput()">
+                    <input type="text" id="cardImage" placeholder="https://... (se vazio, usa a capa)">
                     <label class="btn-upload" for="imageFileCard">📤 Enviar</label>
-                    <input type="file" id="imageFileCard" accept="image/*" style="display:none" onchange="uploadImage(this,'cardImage','cardPreview')">
+                    <input type="file" id="imageFileCard" accept="image/*" style="display:none">
                     <img id="cardPreview" class="cover-preview" alt="Prévia do card">
                 </div>
                 <div class="video-hint">É esta imagem que aparece no card da página principal.</div>
@@ -197,35 +197,35 @@
             <div class="field-group">
                 <label>Categorias</label>
                 <div class="cat-grid" id="catGrid"></div>
-                <input type="text" id="genresExtra" placeholder="Outras (vírgula): Ex: Dublado, 2024" oninput="updatePreview()" style="margin-top:8px;">
+                <input type="text" id="genresExtra" placeholder="Outras (vírgula): Ex: Dublado, 2024" style="margin-top:8px;">
             </div>
 
             <div class="field-group">
                 <label>Sinopse</label>
-                <textarea id="synopsis" placeholder="Resumo curto do anime..." oninput="updatePreview()"></textarea>
+                <textarea id="synopsis" placeholder="Resumo curto do anime..."></textarea>
             </div>
 
             <div class="field-group">
                 <label>Vídeo principal — YouTube, Archive.org, iframe ou MP4</label>
-                <textarea id="defaultVideo" placeholder="Cole aqui: iframe completo, link youtube.com/watch, youtu.be, embed, archive.org/details, archive.org/embed ou .mp4" oninput="updatePreview()" style="min-height:64px;"></textarea>
+                <textarea id="defaultVideo" placeholder="Cole aqui: iframe completo, link youtube.com/watch, youtu.be, embed, archive.org/details, archive.org/embed ou .mp4" style="min-height:64px;"></textarea>
                 <div class="video-hint" id="videoTypeHint">Detectado: —</div>
-                <button class="btn-arc" onclick="openArcSearch('defaultVideo')">↕ Buscar vídeo no Archive.org</button>
+                <button type="button" class="btn-arc" id="btnArcDefault">↕ Buscar vídeo no Archive.org</button>
             </div>
 
             <div class="field-group">
                 <label>Episódios</label>
                 <div class="episode-editor" id="episodeList"></div>
-                <button class="btn-add-ep" onclick="addEpisode()">+ Adicionar episódio</button>
+                <button type="button" class="btn-add-ep" id="btnAddEpisode">+ Adicionar episódio</button>
             </div>
 
             <div class="btn-group">
-                <button class="btn-publish" id="btnPublish" onclick="publishPost()">Publicar</button>
-                <button class="btn-ghost" onclick="clearForm()">Limpar</button>
+                <button type="button" class="btn-publish" id="btnPublish">Publicar</button>
+                <button type="button" class="btn-ghost" id="btnClear">Limpar</button>
             </div>
 
             <div class="btn-group">
-                <button class="btn-danger" id="btnDelete" onclick="deletePost()">Apagar esta postagem</button>
-                <button class="btn-ghost" onclick="loadPostList()">Atualizar lista</button>
+                <button type="button" class="btn-danger" id="btnDelete">Apagar esta postagem</button>
+                <button type="button" class="btn-ghost" id="btnRefreshList">Atualizar lista</button>
             </div>
 
             <div class="post-list">
@@ -251,7 +251,14 @@
         var provider = new firebase.auth.GoogleAuthProvider();
 
         var ALLOWED_EMAILS = [];
-        fetch('../allowed-emails.json?v=' + Date.now()).then(function(r){return r.json()}).then(function(d){ALLOWED_EMAILS=d}).catch(function(){});
+        // A lista é só uma trava visual; a regra de verdade fica nas Security Rules do Firebase.
+        var allowedEmailsReady = fetch('../allowed-emails.json?v=' + Date.now())
+            .then(function (r) { return r.json(); })
+            .then(function (d) { if (Array.isArray(d)) ALLOWED_EMAILS = d; })
+            .catch(function () {});
+        function isAllowedEmail(email) {
+            return ALLOWED_EMAILS.length === 0 || ALLOWED_EMAILS.indexOf(email) !== -1;
+        }
 
         function setStatus(msg, kind) {
             var el = document.getElementById('statusMsg');
@@ -264,15 +271,17 @@
             err.style.display = 'none';
             auth.signInWithPopup(provider).then(function (result) {
                 var user = result.user;
-                if (ALLOWED_EMAILS.length > 0 && ALLOWED_EMAILS.indexOf(user.email) === -1) {
-                    auth.signOut();
-                    err.textContent = 'E-mail não autorizado: ' + user.email;
-                    err.style.display = 'block';
-                    return;
-                }
-                sessionStorage.setItem('animaplay_uid', user.uid);
-                sessionStorage.setItem('animaplay_email', user.email);
-                showEditor(user);
+                return allowedEmailsReady.then(function () {
+                    if (!isAllowedEmail(user.email)) {
+                        auth.signOut();
+                        err.textContent = 'E-mail não autorizado: ' + user.email;
+                        err.style.display = 'block';
+                        return;
+                    }
+                    sessionStorage.setItem('animaplay_uid', user.uid);
+                    sessionStorage.setItem('animaplay_email', user.email);
+                    showEditor(user);
+                });
             }).catch(function (e) {
                 err.textContent = 'Erro ao entrar: ' + e.message;
                 err.style.display = 'block';
@@ -288,19 +297,22 @@
         }
 
         function checkAuth() {
-            auth.onAuthStateChanged(function (user) {
-                if (user) {
-                    if (ALLOWED_EMAILS.length > 0 && ALLOWED_EMAILS.indexOf(user.email) === -1) {
-                        auth.signOut();
-                        showLogin('E-mail não autorizado: ' + user.email);
-                        return;
+            // Espera a lista de e-mails carregar antes de decidir (evita liberar o editor por corrida).
+            allowedEmailsReady.then(function () {
+                auth.onAuthStateChanged(function (user) {
+                    if (user) {
+                        if (!isAllowedEmail(user.email)) {
+                            auth.signOut();
+                            showLogin('E-mail não autorizado: ' + user.email);
+                            return;
+                        }
+                        sessionStorage.setItem('animaplay_uid', user.uid);
+                        sessionStorage.setItem('animaplay_email', user.email);
+                        showEditor(user);
+                    } else {
+                        showLogin();
                     }
-                    sessionStorage.setItem('animaplay_uid', user.uid);
-                    sessionStorage.setItem('animaplay_email', user.email);
-                    showEditor(user);
-                } else {
-                    showLogin();
-                }
+                });
             });
         }
 
@@ -321,45 +333,58 @@
             document.getElementById('userArea').classList.remove('hidden');
             document.getElementById('userAvatar').src = user.photoURL || '';
             document.getElementById('userName').textContent = user.displayName || user.email;
-            db.ref('animaplays/ghToken').once('value').then(function(s){GH_TOKEN=s.val()||''});
             buildCatGrid();
             updatePreview();
             loadPostList();
         }
 
+        function fileToOptimizedDataUrl(file, maxSide, quality) {
+            return new Promise(function (resolve, reject) {
+                var reader = new FileReader();
+                reader.onerror = function () { reject(new Error('Falha ao ler o arquivo.')); };
+                reader.onload = function () {
+                    var img = new Image();
+                    img.onerror = function () { reject(new Error('Arquivo de imagem inválido.')); };
+                    img.onload = function () {
+                        var w = img.naturalWidth || img.width || 1;
+                        var h = img.naturalHeight || img.height || 1;
+                        var scale = Math.min(1, maxSide / Math.max(w, h));
+                        var cw = Math.max(1, Math.round(w * scale));
+                        var ch = Math.max(1, Math.round(h * scale));
+                        var canvas = document.createElement('canvas');
+                        canvas.width = cw;
+                        canvas.height = ch;
+                        var ctx = canvas.getContext('2d');
+                        ctx.fillStyle = '#0a0a0a';
+                        ctx.fillRect(0, 0, cw, ch);
+                        ctx.drawImage(img, 0, 0, cw, ch);
+                        try { resolve(canvas.toDataURL('image/jpeg', quality)); }
+                        catch (e) { reject(new Error('Não foi possível otimizar a imagem.')); }
+                    };
+                    img.src = reader.result;
+                };
+                reader.readAsDataURL(file);
+            });
+        }
+
         async function uploadImage(fileInput, inputId, previewId) {
             var file = fileInput.files[0];
             if (!file) return;
-            if (!GH_TOKEN) { setStatus('Token GitHub não disponível. Aguarde o login.', 'error'); return; }
-            setStatus('Enviando imagem para o GitHub...', 'loading');
+            if (file.size > 20 * 1024 * 1024) {
+                setStatus('Imagem muito grande (máximo 20 MB).', 'error');
+                fileInput.value = '';
+                return;
+            }
+            setStatus('Otimizando imagem...', 'loading');
             try {
-                var slug = document.getElementById('slug').value || 'post-' + Date.now();
-                var ext = file.name.split('.').pop().toLowerCase();
-                if (ext === 'jpg') ext = 'jpeg';
-                var filename = slug + '-' + Date.now() + '.' + ext;
-                var path = 'img/' + filename;
-                var reader = new FileReader();
-                var b64 = await new Promise(function(resolve, reject) {
-                    reader.onload = function() { resolve(reader.result.split(',')[1]); };
-                    reader.onerror = reject;
-                    reader.readAsDataURL(file);
-                });
-                var res = await fetch('https://api.github.com/repos/' + REPO + '/contents/' + path, {
-                    method: 'PUT',
-                    headers: { 'Authorization': 'Bearer ' + GH_TOKEN, 'Accept': 'application/vnd.github.v3+json', 'Content-Type': 'application/json' },
-                    body: JSON.stringify({ message: 'Upload: ' + filename, content: b64, branch: 'main' })
-                });
-                var data = await res.json();
-                if (data.content && data.content.html_url) {
-                    var rawUrl = '../' + path;
-                    document.getElementById(inputId).value = rawUrl;
-                    var preview = document.getElementById(previewId);
-                    if (preview) { preview.src = rawUrl; preview.style.display = 'block'; }
-                    setStatus('Imagem enviada!', 'success');
-                    updatePreview();
-                } else {
-                    setStatus('Erro: ' + (data.message || 'falha ao enviar'), 'error');
-                }
+                // A imagem vira um data URL otimizado e é enviada ao repositório pelo workflow de publicação
+                // (o navegador não precisa mais de token do GitHub).
+                var dataUrl = await fileToOptimizedDataUrl(file, 1280, 0.82);
+                document.getElementById(inputId).value = dataUrl;
+                var preview = document.getElementById(previewId);
+                if (preview) { preview.src = dataUrl; preview.style.display = 'block'; }
+                setStatus('Imagem pronta! Ela será enviada ao site junto com a publicação.', 'success');
+                updatePreview();
             } catch (e) {
                 setStatus('Erro: ' + e.message, 'error');
             }
@@ -370,7 +395,7 @@
             var removed = 0;
             var d = {
                 title: document.getElementById('title').value || 'Sem Título',
-                slug: document.getElementById('slug').value || 'sem-titulo',
+                slug: (document.getElementById('slug').value || 'sem-titulo').trim(),
                 image: document.getElementById('image').value.trim(),
                 cardImage: document.getElementById('cardImage').value.trim(),
                 genres: getGenres(),
@@ -398,6 +423,7 @@
             var btn = document.getElementById('btnPublish');
             var data = getFormData(true);
             if (!data.title || !data.slug) { setStatus('Preencha título e slug.', 'error'); return; }
+            if (!/^[A-Za-z0-9_-]+$/.test(data.slug)) { setStatus('Slug inválido: use apenas letras, números, hífen (-) e underline (_), sem espaços.', 'error'); return; }
             btn.disabled = true;
             btn.textContent = 'Salvando...';
             setStatus('Salvando no servidor...', 'loading');
@@ -428,8 +454,7 @@
                     if (snap.val().bloggerUrl) entry.bloggerUrl = snap.val().bloggerUrl;
                 }
                 await db.ref('animaplays/posts/' + data.slug).set(entry);
-                triggerGitHubAction();
-                setStatus('Salvo! Publicando no site...', 'success');
+                setStatus('Salvo! O site publica automaticamente em até ~5 minutos.', 'success');
                 loadPostList();
             } catch (e) {
                 setStatus('❌ ' + e.message, 'error');
@@ -437,14 +462,6 @@
                 btn.disabled = false;
                 btn.textContent = 'Publicar';
             }
-        }
-
-        function triggerGitHubAction() {
-            fetch('https://api.github.com/repos/' + REPO + '/actions/workflows/sync.yml/dispatches', {
-                method: 'POST',
-                headers: { 'Authorization': 'Bearer ' + GH_TOKEN, 'Accept': 'application/vnd.github.v3+json', 'Content-Type': 'application/json' },
-                body: JSON.stringify({ ref: 'main' })
-            }).catch(function () {});
         }
 
         async function deletePost(slugParam) {
@@ -461,9 +478,32 @@
             }
         }
         var remotePosts = [];
+        var postListBound = false;
+        function bindPostListEvents() {
+            if (postListBound) return;
+            postListBound = true;
+            document.getElementById('postList').addEventListener('click', function (e) {
+                var btn = e.target && e.target.closest ? e.target.closest('button[data-action]') : null;
+                if (!btn) return;
+                var slug = btn.getAttribute('data-slug') || '';
+                var action = btn.getAttribute('data-action');
+                if (!slug) return;
+                if (action === 'edit') loadPostForEdit(slug);
+                else if (action === 'delete') deletePost(slug);
+            });
+        }
+        function setPostListMessage(box, text, color) {
+            box.innerHTML = '';
+            var p = document.createElement('p');
+            p.style.fontSize = '12px';
+            p.style.color = color || '#555';
+            p.textContent = text;
+            box.appendChild(p);
+        }
         async function loadPostList() {
             var box = document.getElementById('postList');
-            box.innerHTML = '<p style="font-size:12px;color:#555;">Carregando...</p>';
+            bindPostListEvents();
+            setPostListMessage(box, 'Carregando...');
             try {
                 var snap = await db.ref('animaplays/posts').orderByChild('updatedAt').once('value');
                 var fbPosts = [];
@@ -475,23 +515,51 @@
                     var r = await fetch('https://raw.githubusercontent.com/' + REPO + '/main/posts.json?t=' + Date.now());
                     if (r.ok) ghPosts = await r.json();
                 } catch (e) {}
+                if (!Array.isArray(ghPosts)) ghPosts = [];
                 var merged = fbPosts.slice();
                 ghPosts.forEach(function (p) {
+                    if (!p || !p.slug) return;
                     if (remoteSlugs.indexOf(p.slug) < 0) {
                         merged.push({ slug: p.slug, title: p.title, status: 'antigo', updatedAt: p.updatedAt });
                     }
                 });
                 merged.sort(function (a, b) { return (b.updatedAt || '').localeCompare(a.updatedAt || ''); });
+                box.innerHTML = '';
                 if (!merged.length) {
-                    box.innerHTML = '<p style="font-size:12px;color:#555;">Nenhuma postagem ainda.</p>';
+                    setPostListMessage(box, 'Nenhuma postagem ainda.');
                     return;
                 }
-                box.innerHTML = merged.map(function (p) {
+                // Tudo é montado com DOM/textContent (nada de innerHTML com dados do banco) e sem onclick inline.
+                merged.forEach(function (p) {
+                    if (!p || !p.slug) return;
                     var badge = p.status === 'published' ? '✅' : p.status === 'antigo' ? '📦' : '⏳';
-                    return '<div class="post-row"><a href="https://animaplays.github.io/posts/' + p.slug + '.html" target="_blank">' + badge + ' ' + (p.title || p.slug) + '</a><span><button onclick="loadPostForEdit(\'' + p.slug + '\')">Editar</button> <button onclick="deletePost(\'' + p.slug + '\')">Apagar</button></span></div>';
-                }).join('');
+                    var row = document.createElement('div');
+                    row.className = 'post-row';
+                    var link = document.createElement('a');
+                    link.href = 'https://animaplays.github.io/posts/' + encodeURIComponent(p.slug) + '.html';
+                    link.target = '_blank';
+                    link.rel = 'noopener';
+                    link.textContent = badge + ' ' + (p.title || p.slug);
+                    var actions = document.createElement('span');
+                    var editBtn = document.createElement('button');
+                    editBtn.type = 'button';
+                    editBtn.textContent = 'Editar';
+                    editBtn.setAttribute('data-action', 'edit');
+                    editBtn.setAttribute('data-slug', p.slug);
+                    var delBtn = document.createElement('button');
+                    delBtn.type = 'button';
+                    delBtn.textContent = 'Apagar';
+                    delBtn.setAttribute('data-action', 'delete');
+                    delBtn.setAttribute('data-slug', p.slug);
+                    actions.appendChild(editBtn);
+                    actions.appendChild(document.createTextNode(' '));
+                    actions.appendChild(delBtn);
+                    row.appendChild(link);
+                    row.appendChild(actions);
+                    box.appendChild(row);
+                });
             } catch (e) {
-                box.innerHTML = '<p style="font-size:12px;color:#f87171;">' + e.message + '</p>';
+                setPostListMessage(box, (e && e.message) || 'Erro ao carregar a lista.', '#f87171');
             }
         }
         async function loadPostForEdit(slug) {
@@ -504,7 +572,7 @@
                     setStatus('Pronta para editar. Modifique e clique Publicar.', 'success');
                     return;
                 }
-                var res = await fetch('https://raw.githubusercontent.com/' + REPO + '/main/posts/' + slug + '.html?t=' + Date.now());
+                var res = await fetch('https://raw.githubusercontent.com/' + REPO + '/main/posts/' + encodeURIComponent(slug) + '.html?t=' + Date.now());
                 if (!res.ok) throw new Error('Postagem não encontrada.');
                 var html = await res.text();
                 var doc = new DOMParser().parseFromString(html, 'text/html');
@@ -572,12 +640,21 @@
 
         // --- Form helpers (mantidos do editor original) ---
         var REPO = 'animaplays/animaplays.github.io';
-        var GH_TOKEN = '';
         var CATS = ['Ação','Aventura','Comédia','Drama','Fantasia','Terror','Romance','Suspense','Ficção','Esporte','Dublado','Legendado','Clássico','Filme'];
 
         function buildCatGrid() {
             var g = document.getElementById('catGrid');
-            g.innerHTML = CATS.map(function (c) { return '<label><input type="checkbox" value="' + c + '" onchange="updatePreview()"> ' + c + '</label>'; }).join('');
+            g.innerHTML = '';
+            CATS.forEach(function (c) {
+                var label = document.createElement('label');
+                var input = document.createElement('input');
+                input.type = 'checkbox';
+                input.value = c;
+                input.addEventListener('change', updatePreview);
+                label.appendChild(input);
+                label.appendChild(document.createTextNode(' ' + c));
+                g.appendChild(label);
+            });
         }
         function getGenres() {
             var checked = Array.from(document.querySelectorAll('#catGrid input:checked')).map(function (i) { return i.value; });
@@ -613,12 +690,12 @@
             if (!list.length && video) list = [{ name: 'Servidor 1', url: video }];
             if (!list.length) list = [{ name: 'Servidor 1', url: '' }];
             list.forEach(function (s, i) {
-                serverRows += '<div class="server-row"><span class="server-label">Servidor ' + (i + 1) + '</span><input type="text" class="ep-server" placeholder="Link do servidor ' + (i + 1) + '" value="' + (s.url || '').replace(/"/g, '&quot;') + '" oninput="updatePreview()"><span class="server-name"><input type="text" class="ep-server-name" placeholder="Nome (ex: Servidor 1, HD)" value="' + (s.name || ('Servidor ' + (i + 1))).replace(/"/g, '&quot;') + '"></span><button class="btn-remove-server" onclick="removeServerRow(this)" title="Remover servidor">✕</button></div>';
+                serverRows += '<div class="server-row"><span class="server-label">Servidor ' + (i + 1) + '</span><input type="text" class="ep-server" placeholder="Link do servidor ' + (i + 1) + '" value="' + esc(s.url || '') + '"><span class="server-name"><input type="text" class="ep-server-name" placeholder="Nome (ex: Servidor 1, HD)" value="' + esc(s.name || ('Servidor ' + (i + 1))) + '"></span><button type="button" class="btn-remove-server" title="Remover servidor">✕</button></div>';
             });
             div.innerHTML = '<span class="ep-num">EP ' + String(epCount).padStart(2, '0') + '</span>' +
-                '<div class="field-group"><label>Título</label><input type="text" class="ep-title" placeholder="Episódio ' + epCount + '" value="' + (title || '').replace(/"/g, '&quot;') + '" oninput="updatePreview()"></div>' +
-                '<div class="field-group"><label>Servidores de vídeo (YouTube, Archive.org, iframe, MP4...)</label><div class="server-list">' + serverRows + '</div><button class="btn-arc" onclick="addServerRow(this)">＋ Adicionar servidor</button> <button class="btn-arc" onclick="openArcSearchForEpisode(this)">↕ Buscar vídeo no Archive.org</button></div>' +
-                '<button class="btn-remove-ep" onclick="removeEpisode(this)">✕ Remover</button>';
+                '<div class="field-group"><label>Título</label><input type="text" class="ep-title" placeholder="Episódio ' + epCount + '" value="' + esc(title || '') + '"></div>' +
+                '<div class="field-group"><label>Servidores de vídeo (YouTube, Archive.org, iframe, MP4...)</label><div class="server-list">' + serverRows + '</div><button type="button" class="btn-arc btn-add-server">＋ Adicionar servidor</button> <button type="button" class="btn-arc btn-arc-search">↕ Buscar vídeo no Archive.org</button></div>' +
+                '<button type="button" class="btn-remove-ep">✕ Remover</button>';
             document.getElementById('episodeList').appendChild(div);
             updatePreview();
         }
@@ -628,7 +705,7 @@
             var n = list.querySelectorAll('.server-row').length;
             var row = document.createElement('div');
             row.className = 'server-row';
-            row.innerHTML = '<span class="server-label">Servidor ' + (n + 1) + '</span><input type="text" class="ep-server" placeholder="Link do servidor ' + (n + 1) + '" oninput="updatePreview()"><span class="server-name"><input type="text" class="ep-server-name" placeholder="Nome (ex: Servidor ' + (n + 1) + ', HD)" value="Servidor ' + (n + 1) + '"></span><button class="btn-remove-server" onclick="removeServerRow(this)" title="Remover servidor">✕</button>';
+            row.innerHTML = '<span class="server-label">Servidor ' + (n + 1) + '</span><input type="text" class="ep-server" placeholder="Link do servidor ' + (n + 1) + '"><span class="server-name"><input type="text" class="ep-server-name" placeholder="Nome (ex: Servidor ' + (n + 1) + ', HD)" value="Servidor ' + (n + 1) + '"></span><button type="button" class="btn-remove-server" title="Remover servidor">✕</button>';
             list.appendChild(row);
             updatePreview();
         }
@@ -707,7 +784,7 @@
         }
         function thumbHTML(video, idx) {
             var id = ytId(video);
-            if (id) return '<img src="https://img.youtube.com/vi/' + id + '/mqdefault.jpg" class="episode-thumb" alt="EP' + idx + '">';
+            if (id && /^[A-Za-z0-9_-]+$/.test(id)) return '<img src="https://img.youtube.com/vi/' + id + '/mqdefault.jpg" class="episode-thumb" alt="EP' + Number(idx) + '">';
             return '<div class="episode-thumb" style="background:#1a1a1a;display:flex;align-items:center;justify-content:center;font-size:10px;color:#888;">EP' + String(idx).padStart(2, '0') + '</div>';
         }
         function updatePreview() {
@@ -723,7 +800,7 @@
             try {
                 document.getElementById('previewFrame').srcdoc = buildHTML(d);
             } catch (e) {
-                document.getElementById('previewFrame').srcdoc = '<pre style="color:red;padding:20px;">Erro na prévia: ' + e.message + '</pre>';
+                document.getElementById('previewFrame').srcdoc = '<pre style="color:red;padding:20px;">Erro na prévia: ' + esc(e.message) + '</pre>';
             }
         }
         function buildHTML(d) {
@@ -744,9 +821,11 @@
                     (isNew ? '<span class="episode-badge">NOVO</span>' : '') +
                     '<button class="btn-play">▶</button></a>';
             }).join('\n');
-            var epJson = JSON.stringify(srcs);
-            var epServersJson = JSON.stringify(epServers);
-            var epTitles = JSON.stringify(d.episodes.map(function (ep, i) { return ep.title || ('Episódio ' + (i + 1)); }));
+            // JSON seguro para embutir dentro de uma tag script (impede que a tag de fechamento em um título/URL quebre a prévia).
+            var epJson = safeJson(srcs);
+            var epServersJson = safeJson(epServers);
+            var epTitles = safeJson(d.episodes.map(function (ep, i) { return ep.title || ('Episódio ' + (i + 1)); }));
+            var slugJs = jsStr(d.slug);
             var cardImg = d.cardImage || d.image || '';
             return '<!DOCTYPE html><html lang="pt-BR"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1.0">' +
 '<title>' + esc(d.title) + ' — Anima Play</title>' +
@@ -765,20 +844,30 @@
 '<body><header class="main-header"><div class="logo"><a href="/" style="color:inherit;text-decoration:none">Anima Play</a></div></header>' +
 '<div class="post-layout"><div class="post-main"><a href="/" class="back-link">← Voltar</a>' +
 '<div class="post-hero"><img src="' + esc(d.image || 'https://images.unsplash.com/photo-1578632767115-351597cf2477?q=80&w=1200&auto=format&fit=crop') + '" alt="' + esc(d.title) + '"><div class="post-hero-overlay"><h1>' + esc(d.title) + '</h1><div class="post-meta">' + d.genres.map(function (g) { return '<span>' + esc(g) + '</span>'; }).join('') + (d.author ? '<span>Por @' + esc(d.author) + '</span>' : '') + '<span id="viewCount"></span></div></div></div>' +
-'<main class="post-body">' + (d.synopsis ? '<p class="post-synopsis">' + esc(d.synopsis) + '</p>' : '') + '<div class="section-label">Assistir</div><div class="video-player" id="vp">' + videoPlayerHTML(d.defaultVideo) + '</div><div class="server-tabs" id="svTabs"></div><div class="ep-nav"><button onclick="location.href=\'/\'">← Início</button><button id="btnPrev" onclick="prevEp()">← Anterior</button><span id="epLabel"></span><button id="btnNext" class="primary" onclick="nextEp()">Próximo →</button></div><div class="section-label">Episódios</div><div class="episode-list">\n' + eps + '\n</div><div class="section-label">Comentários</div><div id="disqus_thread"></div><script>var disqus_config=function(){this.page.url=\'https://animaplays.github.io/posts/' + esc(d.slug) + '.html\';this.page.identifier=\'' + esc(d.slug) + '\';};(function(){var b=document,s=b.createElement(\'script\');s.src=\'https://anima-play.disqus.com/embed.js\';s.setAttribute(\'data-timestamp\',+new Date());(b.head||b.body).appendChild(s);})();<\/script><noscript>Ative o JavaScript para ver os comentários.</noscript></main></div><aside class="post-side" id="postSide"></aside></div>' +
+'<main class="post-body">' + (d.synopsis ? '<p class="post-synopsis">' + esc(d.synopsis) + '</p>' : '') + '<div class="section-label">Assistir</div><div class="video-player" id="vp">' + videoPlayerHTML(d.defaultVideo) + '</div><div class="server-tabs" id="svTabs"></div><div class="ep-nav"><button onclick="location.href=\'/\'">← Início</button><button id="btnPrev" onclick="prevEp()">← Anterior</button><span id="epLabel"></span><button id="btnNext" class="primary" onclick="nextEp()">Próximo →</button></div><div class="section-label">Episódios</div><div class="episode-list">\n' + eps + '\n</div><div class="section-label">Comentários</div><div id="disqus_thread"></div><script>var disqus_config=function(){this.page.url="https://animaplays.github.io/posts/"+' + slugJs + '+".html";this.page.identifier=' + slugJs + ';};(function(){var b=document,s=b.createElement(\'script\');s.src=\'https://anima-play.disqus.com/embed.js\';s.setAttribute(\'data-timestamp\',+new Date());(b.head||b.body).appendChild(s);})();<\/script><noscript>Ative o JavaScript para ver os comentários.</noscript></main></div><aside class="post-side" id="postSide"></aside></div>' +
 '<footer class="main-footer"><p>&copy; 2026 Anima Play</p></footer>' +
 '<script>function esc(s){return String(s||\'\').replace(/&/g,\'&amp;\').replace(/</g,\'&lt;\').replace(/>/g,\'&gt;\').replace(/"/g,\'&quot;\');}var EPISODES=' + epJson + ';var EP_SERVERS=' + epServersJson + ';var EP_TITLES=' + epTitles + ';var cur=0;var srv=0;function isDirect(s){var h=\'\';try{h=new URL(s).hostname.toLowerCase();}catch(e){}if(/(^|\.)(streamtape\.com|voe\.sx|voe\.tv|voe\.link|filemoon\.org|playmogo\.com|krake\.fm|streamgore\.net)$/i.test(h))return false;return /\\.(mp4|webm)(\\\\?|#|$)/i.test(s||\'\');}function paint(src){var box=document.getElementById(\'vp\');if(!src){box.innerHTML=\'<div style="padding:40px;text-align:center;color:#666;">Nenhum vídeo</div>\';return;}if(isDirect(src)){box.innerHTML=\'<video controls preload="none" style="position:absolute;top:0;left:0;width:100%;height:100%;background:#000;" src="\'+esc(src)+\'"></video>\';}else{box.innerHTML=\'<iframe src="\'+esc(src)+\'" style="position:absolute;top:0;left:0;width:100%;height:100%;border:none;" allowfullscreen allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share; fullscreen"></iframe>\';}}function curSrc(){var list=(EP_SERVERS&&EP_SERVERS[cur])||[];return (list[srv]&&list[srv].url)||EPISODES[cur]||\'\';}function renderServers(){var box=document.getElementById(\'svTabs\');if(!box)return;var list=((EP_SERVERS&&EP_SERVERS[cur])||[{url:EPISODES[cur]}]).filter(function(x){return x&&x.url;});if(list.length<2){box.innerHTML=\'\';return;}box.innerHTML=list.map(function(x,j){return \'<button type="button" class="\'+(j===srv?\'active\':\'\')+\'" onclick="setSrv(\'+j+\')">\'+esc(x.name||(\'Servidor \'+(j+1)))+\'</button>\';}).join(\'\');}function setSrv(j){var sy=window.pageYOffset||document.documentElement.scrollTop||0;srv=j;paint(curSrc());renderServers();try{window.scrollTo(0,sy);}catch(e){}}function syncUI(){var items=document.querySelectorAll(\'.episode-item\');items.forEach(function(el,i){el.classList.toggle(\'active\',i===cur);});var label=document.getElementById(\'epLabel\');if(label){label.textContent=(EP_TITLES[cur]||(\'Episódio \'+(cur+1)))+\' • \'+(cur+1)+\' / \'+EPISODES.length;}var pv=document.getElementById(\'btnPrev\');var nx=document.getElementById(\'btnNext\');if(pv){pv.disabled=cur<=0;}if(nx){nx.disabled=cur>=EPISODES.length-1;}renderServers();try{var u=new URL(window.location.href);u.searchParams.set(\'ep\',String(cur+1));window.history.replaceState(null,\'\',u);}catch(e){}}function renderEp(i){if(i<0||i>=EPISODES.length||!EPISODES[i])return;cur=i;srv=0;paint(curSrc());syncUI();var vp=document.getElementById(\'vp\');if(vp&&vp.scrollIntoView){vp.scrollIntoView({behavior:\'smooth\',block:\'center\'});}}function goEp(i){renderEp(i);}function nextEp(){if(cur<EPISODES.length-1){renderEp(cur+1);}}function prevEp(){if(cur>0){renderEp(cur-1);}}try{var u=new URL(window.location.href);var epParam=parseInt(u.searchParams.get(\'ep\')||\'1\',10);if(epParam>=1&&epParam<=EPISODES.length)renderEp(epParam-1);else renderEp(0);}catch(e){renderEp(0);}<\/script>' +
 '<script src="../post-layout.js?v=11"><\/script>' +
-'<script src="../update-check.js?v=5"><\/script>' +
+'<script src="../update-check.js?v=6"><\/script>' +
 '<script src="https://www.gstatic.com/firebasejs/10.12.0/firebase-app-compat.js"><\/script>' +
 '<script src="https://www.gstatic.com/firebasejs/10.12.0/firebase-database-compat.js"><\/script>' +
 '<script src="../firebase-config.js?v=1"><\/script>' +
 '<script>if(typeof firebase!=="undefined"&&firebase.initializeApp)firebase.initializeApp(firebaseConfig);<\/script>' +
 '<script src="../views.js?v=3"><\/script>' +
-'<script>if(typeof ViewCounter!=="undefined"){ViewCounter.increment(\'' + esc(d.slug) + '\').then(function(v){var el=document.getElementById("viewCount");if(el)el.textContent=v+" visualizações";});}<\/script>' +
+'<script>if(typeof ViewCounter!=="undefined"){ViewCounter.increment(' + slugJs + ').then(function(v){var el=document.getElementById("viewCount");if(el)el.textContent=v+" visualizações";});}<\/script>' +
 '</body></html>';
         }
-        function esc(s) { return String(s || '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;'); }
+        function esc(s) { return String(s == null ? '' : s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#39;'); }
+        function jsStr(s) {
+            return JSON.stringify(String(s == null ? '' : s))
+                .replace(/</g, '\\u003c').replace(/>/g, '\\u003e').replace(/&/g, '\\u0026')
+                .replace(/\u2028/g, '\\u2028').replace(/\u2029/g, '\\u2029');
+        }
+        function safeJson(v) {
+            return JSON.stringify(v == null ? null : v)
+                .replace(/</g, '\\u003c').replace(/>/g, '\\u003e').replace(/&/g, '\\u0026')
+                .replace(/\u2028/g, '\\u2028').replace(/\u2029/g, '\\u2029');
+        }
         function clearForm() {
             document.getElementById('title').value = '';
             document.getElementById('slug').value = '';
@@ -797,7 +886,59 @@
             updateSlugPreview();
             updatePreview();
         }
-        window.addEventListener('DOMContentLoaded', function () { addEpisode(); updateSlugPreview(); checkAuth(); });
+        function bindEditorEvents() {
+            function on(id, ev, fn) {
+                var el = document.getElementById(id);
+                if (el) el.addEventListener(ev, fn);
+            }
+            on('btnLogout', 'click', doLogout);
+            on('btnGoogleLogin', 'click', doGoogleLogin);
+            on('btnNewPost', 'click', function () { clearForm(); window.scrollTo({ top: 0, behavior: 'smooth' }); });
+            on('title', 'input', onTitleInput);
+            on('image', 'input', onImageInput);
+            on('cardImage', 'input', onCardInput);
+            on('imageFileCapa', 'change', function () { uploadImage(this, 'image', 'coverPreview'); });
+            on('imageFileCard', 'change', function () { uploadImage(this, 'cardImage', 'cardPreview'); });
+            on('genresExtra', 'input', updatePreview);
+            on('synopsis', 'input', updatePreview);
+            on('defaultVideo', 'input', updatePreview);
+            on('btnArcDefault', 'click', function () { openArcSearch('defaultVideo'); });
+            on('btnAddEpisode', 'click', function () { addEpisode(); });
+            on('btnPublish', 'click', function () { publishPost(); });
+            on('btnClear', 'click', function () { clearForm(); });
+            on('btnDelete', 'click', function () { deletePost(); });
+            on('btnRefreshList', 'click', function () { loadPostList(); });
+            on('btnArcClose', 'click', function () { closeArcSearch(); });
+            on('btnArcSearch', 'click', function () { searchArchive(); });
+            on('arcQuery', 'keydown', function (e) { if (e.key === 'Enter') { e.preventDefault(); searchArchive(); } });
+
+            var episodeList = document.getElementById('episodeList');
+            if (episodeList) {
+                episodeList.addEventListener('input', function (e) {
+                    if (e.target && e.target.matches && e.target.matches('.ep-server, .ep-server-name, .ep-title')) updatePreview();
+                });
+                episodeList.addEventListener('click', function (e) {
+                    var btn = e.target && e.target.closest ? e.target.closest('button') : null;
+                    if (!btn) return;
+                    if (btn.classList.contains('btn-add-server')) addServerRow(btn);
+                    else if (btn.classList.contains('btn-arc-search')) openArcSearchForEpisode(btn);
+                    else if (btn.classList.contains('btn-remove-server')) removeServerRow(btn);
+                    else if (btn.classList.contains('btn-remove-ep')) removeEpisode(btn);
+                });
+            }
+            var arcResults = document.getElementById('arcResults');
+            if (arcResults) {
+                arcResults.addEventListener('click', function (e) {
+                    if (!e.target || !e.target.closest) return;
+                    var file = e.target.closest('.arc-file');
+                    if (file) { pickArcFile(file); return; }
+                    if (e.target.closest('.arc-files')) return;
+                    var item = e.target.closest('.arc-item');
+                    if (item) openArcItem(item);
+                });
+            }
+        }
+        window.addEventListener('DOMContentLoaded', function () { bindEditorEvents(); addEpisode(); updateSlugPreview(); checkAuth(); });
 
         var arcTargetInput = '';
         function openArcSearchForEpisode(btn) {
@@ -862,7 +1003,7 @@
                 }
                 st.textContent = docs.length + ' resultado(s) encontrado(s). Clique para ver os arquivos.';
                 out.innerHTML = docs.map(function (d) {
-                    return '<div class="arc-item" onclick="openArcItem(this)" data-id="' + esc(d.identifier) + '">' +
+                    return '<div class="arc-item" role="button" tabindex="0" data-id="' + esc(d.identifier) + '">' +
                         '<div class="arc-item-title">' + esc(d.title || d.identifier) + '</div>' +
                         '<div class="arc-item-id">' + esc(d.identifier) + '</div></div>';
                 }).join('');
@@ -895,7 +1036,7 @@
                     var sizeLabel = f.size ? (f.size > 1048576 ? Math.round(f.size / 1048576) + ' MB' : Math.round(f.size / 1024) + ' KB') : '';
                     var direct = /\.(mp4|webm)(\?|#|$)/i.test(f.name || '');
                     var badge = direct ? '<span class="arc-badge">✓ toca direto</span>' : '<span class="arc-badge arc-badge-warn">' + esc(f.format || '') + '</span>';
-                    return '<div class="arc-file' + (direct ? ' arc-file-best' : '') + '" onclick="pickArcFile(this)" data-id="' + esc(id).replace(/"/g, '&quot;') + '" data-file="' + esc(f.name).replace(/"/g, '&quot;') + '" title="Clique para usar este vídeo">' +
+                    return '<div class="arc-file' + (direct ? ' arc-file-best' : '') + '" role="button" tabindex="0" data-id="' + esc(id) + '" data-file="' + esc(f.name) + '" title="Clique para usar este vídeo">' +
                         '<span class="arc-file-name">' + esc(f.name) + '</span>' +
                         badge +
                         '<span class="arc-file-meta">' + sizeLabel + '</span></div>';
@@ -921,12 +1062,12 @@
         <div class="arc-modal">
             <div class="arc-modal-head">
                 <span class="arc-modal-title">Buscar vídeo no Archive.org</span>
-                <button class="arc-modal-close" onclick="closeArcSearch()" aria-label="Fechar">✕</button>
+                <button type="button" class="arc-modal-close" id="btnArcClose" aria-label="Fechar">✕</button>
             </div>
             <div class="arc-modal-body">
                 <div class="arc-search-row">
-                    <input type="text" id="arcQuery" placeholder="Ex: Naruto Clássico dublado episódio 1" onkeydown="if(event.key==='Enter'){searchArchive();return false;}">
-                    <button class="btn-publish" style="padding:10px 18px;" onclick="searchArchive()">Buscar</button>
+                    <input type="text" id="arcQuery" placeholder="Ex: Naruto Clássico dublado episódio 1">
+                    <button type="button" class="btn-publish" id="btnArcSearch" style="padding:10px 18px;">Buscar</button>
                 </div>
                 <div id="arcStatus" class="arc-status">Pesquise por um anime, filme ou nome do episódio. Depois escolha o arquivo de vídeo desejado.</div>
                 <div id="arcResults"></div>

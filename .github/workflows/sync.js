@@ -1,5 +1,6 @@
 const fs = require('fs');
 const path = require('path');
+const crypto = require('crypto');
 const { execSync } = require('child_process');
 
 const DB_URL = process.env.FIREBASE_DB_URL;
@@ -53,6 +54,53 @@ function resolveCapa(post, imgFiles) {
 
 const admin = require('firebase-admin');
 
+function safeFileSlug(s) {
+  return String(s || 'post').replace(/[^A-Za-z0-9_-]+/g, '-').replace(/^-+|-+$/g, '') || 'post';
+}
+
+// O editor envia uploads como data URL (sem token do GitHub no navegador).
+// O workflow grava o arquivo em img/ e troca o campo por um caminho relativo.
+function materializeDataImage(value, slug, suffix, imgDir) {
+  const s = String(value || '').trim();
+  if (!/^data:/i.test(s)) return { changed: false, value: s };
+  const m = s.match(/^data:image\/(png|jpe?g|webp|gif);base64,([\s\S]+)$/i);
+  if (!m) {
+    log('Imagem inválida em base64 (' + suffix + '), descartando.');
+    return { changed: true, value: '' };
+  }
+  const ext = m[1].toLowerCase().replace('jpeg', 'jpg');
+  const buf = Buffer.from(m[2].replace(/\s+/g, ''), 'base64');
+  if (!buf.length || buf.length > 8 * 1024 * 1024) {
+    log('Imagem ' + suffix + ' vazia ou grande demais (' + buf.length + ' bytes), descartando.');
+    return { changed: true, value: '' };
+  }
+  const hash = crypto.createHash('sha1').update(buf).digest('hex').slice(0, 12);
+  const filename = safeFileSlug(slug) + '-' + suffix + '-' + hash + '.' + ext;
+  if (!fs.existsSync(imgDir)) fs.mkdirSync(imgDir, { recursive: true });
+  fs.writeFileSync(path.join(imgDir, filename), buf);
+  log('Imagem salva: img/' + filename + ' (' + buf.length + ' bytes)');
+  return { changed: true, value: '../img/' + filename };
+}
+
+// Grava as imagens localmente e atualiza só o objeto em memória.
+// O Firebase só é atualizado depois que o git push der certo (para não perder a imagem se o push falhar).
+function materializeImages(post, imgDir) {
+  const origImage = String(post.image || '').trim();
+  const origCard = String(post.cardImage || '').trim();
+  const img = materializeDataImage(origImage, post.slug, 'capa', imgDir);
+  let cardVal;
+  if (origCard && origCard === origImage) cardVal = img.value;
+  else cardVal = materializeDataImage(origCard, post.slug, 'card', imgDir).value;
+  if (img.changed || cardVal !== origCard) {
+    post.image = img.value;
+    post.cardImage = cardVal;
+    post._imageFieldsChanged = true;
+    log('Imagem(ns) do post ' + post.slug + ' prontas para publicar.');
+    return true;
+  }
+  return false;
+}
+
 async function main() {
   log('=== SYNC START ===');
 
@@ -86,13 +134,11 @@ async function main() {
   if (!fs.existsSync(postsDir)) fs.mkdirSync(postsDir, { recursive: true });
 
   for (const post of pending) {
+    materializeImages(post, imgDir);
     post._heroImg = resolveCapa(post, imgFiles);
     log('Writing HTML: ' + post.slug);
     const html = buildPostHTML(post);
     fs.writeFileSync(path.join(postsDir, post.slug + '.html'), html, 'utf-8');
-
-    await db.ref('animaplays/posts/' + post.slug + '/status').set('published');
-    log('Marked published: ' + post.slug);
 
     await maybePostToBlogger(db, post);
   }
@@ -123,6 +169,17 @@ async function main() {
     git('push origin main');
   } else {
     log('No changes to commit.');
+  }
+
+  // Só marca como publicado (e troca data URLs pelos caminhos em img/) depois do push dar certo.
+  for (const post of pending) {
+    const updates = { status: 'published' };
+    if (post._imageFieldsChanged) {
+      updates.image = post.image || '';
+      updates.cardImage = post.cardImage || '';
+    }
+    await db.ref('animaplays/posts/' + post.slug).update(updates);
+    log('Marked published: ' + post.slug);
   }
   log('=== DONE ===');
   finish();
@@ -162,7 +219,7 @@ const isArchiveDownload = (u) => /archive\.org\/download\//i.test(String(u || ''
 
 // HTML simplificado para o Blogger (sem <script>: o Blogger remove scripts dos posts).
 function buildBloggerHTML(post) {
-  const esc = (s) => String(s || '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+  const esc = (s) => String(s == null ? '' : s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#39;');
   const extractSrc = (s) => { if (!s) return ''; const m = String(s).match(/src=["']([^"']+)["']/i); return m ? m[1] : String(s).trim(); };
   const ytId = (url) => { if (!url) return ''; const s = extractSrc(url); const m = s.match(/youtube\.com\/embed\/([^?&#]+)/) || s.match(/[?&]v=([^&#]+)/) || s.match(/youtu\.be\/([^?&#]+)/); return m ? m[1] : ''; };
   const norm = (input) => {
@@ -280,7 +337,11 @@ async function maybePostToBlogger(db, post) {
 }
 
 function buildPostHTML(d) {
-  const esc = (s) => String(s || '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+  const esc = (s) => String(s == null ? '' : s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#39;');
+  const safeJson = (v) => JSON.stringify(v == null ? null : v)
+    .replace(/</g, '\\u003c').replace(/>/g, '\\u003e').replace(/&/g, '\\u0026')
+    .replace(/\u2028/g, '\\u2028').replace(/\u2029/g, '\\u2029');
+  const jsStr = (s) => safeJson(String(s == null ? '' : s));
   const isEmbedHost = (u) => { let h = ''; try { h = new URL(String(u)).hostname.toLowerCase(); } catch (e) {} return /(^|\.)(streamtape\.com|voe\.sx|voe\.tv|voe\.link|filemoon\.org|playmogo\.com|krake\.fm|streamgore\.net)$/i.test(h); };
   const normalizeVideo = (input) => {
     if (!input) return '';
@@ -310,7 +371,7 @@ function buildPostHTML(d) {
     const extractSrc = (s) => { if (!s) return ''; const m = String(s).match(/src=["']([^"']+)["']/i); return m ? m[1] : String(s).trim(); };
     const ytId = (url) => { if (!url) return ''; const s = extractSrc(url); const m = s.match(/youtube\.com\/embed\/([^?&#]+)/) || s.match(/[?&]v=([^&#]+)/) || s.match(/youtu\.be\/([^?&#]+)/); return m ? m[1] : ''; };
     const id = ytId(video);
-    if (id) return '<img src="https://img.youtube.com/vi/' + id + '/mqdefault.jpg" class="episode-thumb" alt="EP' + idx + '">';
+    if (id && /^[A-Za-z0-9_-]+$/.test(id)) return '<img src="https://img.youtube.com/vi/' + id + '/mqdefault.jpg" class="episode-thumb" alt="EP' + Number(idx) + '">';
     return '<div class="episode-thumb" style="background:#1a1a1a;display:flex;align-items:center;justify-content:center;font-size:10px;color:#888;">EP' + String(idx).padStart(2, '0') + '</div>';
   };
 
@@ -326,9 +387,9 @@ function buildPostHTML(d) {
       (isNew ? '<span class="episode-badge">NOVO</span>' : '') +
       '<button class="btn-play">▶</button></a>';
   }).join('\n');
-  const epJson = JSON.stringify(srcs);
-  const epServersJson = JSON.stringify(epServers);
-  const epTitles = JSON.stringify((d.episodes || []).map((ep, i) => ep.title || ('Episódio ' + (i + 1))));
+  const epJson = safeJson(srcs);
+  const epServersJson = safeJson(epServers);
+  const epTitles = safeJson((d.episodes || []).map((ep, i) => ep.title || ('Episódio ' + (i + 1))));
   const cardImg = d.cardImage || d.image || '';
   const heroImg = d._heroImg || d.image || d.cardImage || '';
 
@@ -354,19 +415,23 @@ ${cardImg ? '<meta property="og:image" content="https://animaplays.github.io/' +
 <div class="post-hero"><img src="${esc(heroImg || 'https://images.unsplash.com/photo-1578632767115-351597cf2477?q=80&w=1200&auto=format&fit=crop')}" alt="${esc(d.title)}"><div class="post-hero-overlay"><h1>${esc(d.title)}</h1><div class="post-meta">${(d.genres || []).map(g => '<span>' + esc(g) + '</span>').join('')}${d.author ? '<span>Por @' + esc(d.author) + '</span>' : ''}<span id="viewCount"></span></div></div></div>
 <main class="post-body">${d.synopsis ? '<p class="post-synopsis">' + esc(d.synopsis) + '</p>' : ''}<div class="section-label">Assistir</div><div class="video-player" id="vp">${videoPlayerHTML(d.defaultVideo)}</div><div class="server-tabs" id="svTabs"></div><div class="ep-nav"><button onclick="location.href='/'">&#8592; Início</button><button id="btnPrev" onclick="prevEp()">&#8592; Anterior</button><span id="epLabel"></span><button id="btnNext" class="primary" onclick="nextEp()">Próximo &#8594;</button></div><div class="section-label">Episódios</div><div class="episode-list">
 ${eps}
-</div><div class="ap-inline-ad" id="apInlineAd"></div><div class="section-label">Comentários</div><div id="disqus_thread"></div><script>var disqus_config=function(){this.page.url='https://animaplays.github.io/posts/${esc(d.slug)}.html';this.page.identifier='${esc(d.slug)}';};(function(){var b=document,s=b.createElement('script');s.src='https://anima-play.disqus.com/embed.js';s.setAttribute('data-timestamp',+new Date());(b.head||b.body).appendChild(s);})();<\/script><noscript>Ative o JavaScript para ver os comentários.</noscript></main></div><aside class="post-side" id="postSide"></aside></div>
+</div><div class="ap-inline-ad" id="apInlineAd"></div><div class="section-label">Comentários</div><div id="disqus_thread"></div><script>var disqus_config=function(){this.page.url=${jsStr('https://animaplays.github.io/posts/' + (d.slug || '') + '.html')};this.page.identifier=${jsStr(d.slug || '')};};(function(){var b=document,s=b.createElement('script');s.src='https://anima-play.disqus.com/embed.js';s.setAttribute('data-timestamp',+new Date());(b.head||b.body).appendChild(s);})();<\/script><noscript>Ative o JavaScript para ver os comentários.</noscript></main></div><aside class="post-side" id="postSide"></aside></div>
 <footer class="main-footer"><p>&copy; 2026 Anima Play</p></footer>
 <script>function esc(s){return String(s||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');}var EPISODES=${epJson};var EP_SERVERS=${epServersJson};var EP_TITLES=${epTitles};var cur=0;var srv=0;var apPrerollIV=null;function isDirect(s){var h='';try{h=new URL(s).hostname.toLowerCase();}catch(e){}if(/(^|\.)(streamtape\.com|voe\.sx|voe\.tv|voe\.link|filemoon\.org|playmogo\.com|krake\.fm|streamgore\.net)$/i.test(h))return false;return /\\.(mp4|webm)(\\?|#|$)/i.test(s||'');}function isArch(u){return /archive\\.org\\/download\\//i.test(u||'');}function archEmb(u){var m=(u||'').match(/archive\\.org\\/download\\/([^\\/?#]+)/i);return m&&m[1]?('https://archive.org/embed/'+m[1]):u;}var AP_AD_HTML="<scr"+"ipt>atOptions = {'key' : '06c518660615af32f3c9e04aef5689b2','format' : 'iframe','height' : 250,'width' : 300,'params' : {}};</scr"+"ipt><scr"+"ipt src='https://www.highrevenueformat.com/06c518660615af32f3c9e04aef5689b2/invoke.js'></scr"+"ipt><scr"+"ipt>atOptions = {'key' : '34b1f76f3987ebbc70b3e36a829a3da8','format' : 'iframe','height' : 90,'width' : 728,'params' : {}};</scr"+"ipt><scr"+"ipt src='https://www.highrevenueformat.com/34b1f76f3987ebbc70b3e36a829a3da8/invoke.js'></scr"+"ipt>";function injectAds(c,h){if(!c||!h)return;var t=document.createElement('div');t.innerHTML=h;var ss=[],ks=t.childNodes;for(var i=0;i<ks.length;i++){var k=ks[i];if(k.nodeType===1&&k.tagName.toLowerCase()==='script')ss.push(k);else c.appendChild(k);}for(var j=0;j<ss.length;j++){var s=document.createElement('script');var sa=ss[j].getAttribute('src');if(sa)s.src=sa;else s.text=ss[j].textContent||'';s.async=false;c.appendChild(s);}}function runPreroll(box,v,onClose){function _fin(){if(onClose){var _f=onClose;onClose=null;try{_f();}catch(e){}}}if(!box||!AP_AD_HTML){_fin();return;}var slot=box.querySelector('[data-apad]');if(!slot){_fin();return;}var mobile=(window.innerWidth||document.documentElement.clientWidth||0)<768;slot.style.display='block';if(mobile){slot.style.position='fixed';slot.style.top='0';slot.style.left='0';slot.style.width='100%';slot.style.height='100%';slot.style.zIndex='9999';slot.style.borderRadius='0';}slot.innerHTML='<div style="position:absolute;top:12px;right:12px;z-index:7;display:flex;gap:8px;align-items:center"><span id="apTimer" style="font-size:14px;color:#fff;background:rgba(0,0,0,.7);padding:6px 12px;border-radius:6px">5</span><button id="apSkip" style="display:none;background:#fff;color:#000;border:none;padding:12px 22px;border-radius:8px;cursor:pointer;font-weight:700;font-size:15px">Pular an&#250;ncio</button></div><div id="apWait" style="position:absolute;top:0;left:0;right:0;bottom:0;display:flex;align-items:center;justify-content:center;z-index:6;font-size:14px;color:#fff;background:rgba(0,0,0,.5)">Carregando an&#250;ncio...</div><div id="apAdBox" style="display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;height:100%"></div>';var ab=slot.querySelector('#apAdBox');injectAds(ab,AP_AD_HTML);try{if(v)v.pause();}catch(e){}var t=5,Started=false,Waited=0;var ti=slot.querySelector('#apTimer');var sk=slot.querySelector('#apSkip');var wl=slot.querySelector('#apWait');function cd(){clearInterval(iv);apPrerollIV=null;slot.style.display='none';slot.innerHTML='';_fin();}var iv=setInterval(function(){if(!Started){Waited++;if(slot.querySelector('iframe')||Waited>=3){Started=true;if(wl)wl.style.display='none';}return;}t--;if(ti)ti.textContent=String(t);if(Started&&sk)sk.style.display='inline-block';if(t<=0)cd();},1000);apPrerollIV=iv;if(sk)sk.addEventListener('click',cd);}function stopPlayer(){if(apPrerollIV){clearInterval(apPrerollIV);apPrerollIV=null;}var b=document.getElementById('vp');if(!b)return;var vs=b.querySelectorAll('video');for(var i=0;i<vs.length;i++){try{vs[i].pause();}catch(e){}}}function paint(src){var box=document.getElementById('vp');stopPlayer();if(!src){box.innerHTML='<div style="padding:40px;text-align:center;color:#666;">Nenhum vídeo</div>';return;}if(isDirect(src)){box.innerHTML='<div data-apad style=\"position:absolute;top:0;left:0;width:100%;height:100%;z-index:6;background:#0a0a0a;display:none\"></div><video controls preload=\"none\" style=\"position:absolute;top:0;left:0;width:100%;height:100%;background:#000;\" src=\"'+esc(src)+'\" onerror=\"vErr(this)\"></video>';runPreroll(box,box.querySelector('video'));}else{var im=isArch(src)?archEmb(src):src;box.innerHTML='<div data-apad style=\"position:absolute;top:0;left:0;width:100%;height:100%;z-index:6;background:#0a0a0a;display:none\"></div>';runPreroll(box,null,function(){box.innerHTML='<iframe src=\"'+esc(im)+'\" style=\"position:absolute;top:0;left:0;width:100%;height:100%;border:none;\" allowfullscreen allow=\"accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share; fullscreen\"></iframe>';});}}function vErr(v){var box=document.getElementById('vp');if(!box)return;var u=(v&&v.getAttribute&&v.getAttribute('src'))||curSrc();if(isArch(u)){box.innerHTML='<iframe src="'+esc(archEmb(u))+'" style="position:absolute;top:0;left:0;width:100%;height:100%;border:none;" allowfullscreen allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share; fullscreen"></iframe>';return;}var list=(EP_SERVERS&&EP_SERVERS[cur])||[];if(srv<list.length-1){setSrv(srv+1);}else{box.innerHTML='<div style="padding:40px;text-align:center;color:#666;">Falha ao carregar o vídeo. Tente outro servidor ou episódio.</div>';}}function curSrc(){var list=(EP_SERVERS&&EP_SERVERS[cur])||[];return (list[srv]&&list[srv].url)||EPISODES[cur]||'';}function renderServers(){var box=document.getElementById('svTabs');if(!box)return;var list=((EP_SERVERS&&EP_SERVERS[cur])||[{url:EPISODES[cur]}]).filter(function(x){return x&&x.url;});if(list.length<2){box.innerHTML='';return;}box.innerHTML=list.map(function(x,j){return '<button type="button" class="'+(j===srv?'active':'')+'" onclick="setSrv('+j+')">'+esc(x.name||('Servidor '+(j+1)))+'</button>';}).join('');}function setSrv(j){var sy=window.pageYOffset||document.documentElement.scrollTop||0;srv=j;paint(curSrc());renderServers();try{window.scrollTo(0,sy);}catch(e){}}function syncUI(){var items=document.querySelectorAll('.episode-item');items.forEach(function(el,i){el.classList.toggle('active',i===cur);});var label=document.getElementById('epLabel');if(label){label.textContent=(EP_TITLES[cur]||('Episódio '+(cur+1)))+' - '+(cur+1)+' / '+EPISODES.length;}var pv=document.getElementById('btnPrev');var nx=document.getElementById('btnNext');if(pv){pv.disabled=cur<=0;}if(nx){nx.disabled=cur>=EPISODES.length-1;}renderServers();try{var u=new URL(window.location.href);u.searchParams.set('ep',String(cur+1));window.history.replaceState(null,'',u);}catch(e){}}function renderEp(i){if(i<0||i>=EPISODES.length||!EPISODES[i])return;cur=i;srv=0;paint(curSrc());syncUI();var vp=document.getElementById('vp');if(vp&&vp.scrollIntoView){vp.scrollIntoView({behavior:'smooth',block:'center'});}}function goEp(i){renderEp(i);}function nextEp(){if(cur<EPISODES.length-1){renderEp(cur+1);}}function prevEp(){if(cur>0){renderEp(cur-1);}}try{var u=new URL(window.location.href);var epParam=parseInt(u.searchParams.get('ep')||'1',10);if(epParam>=1&&epParam<=EPISODES.length)renderEp(epParam-1);else renderEp(0);}catch(e){renderEp(0);}(function(){var el=document.getElementById('apInlineAd');if(!el)return;var m=(window.innerWidth||document.documentElement.clientWidth||0)<768;var k=m?'06c518660615af32f3c9e04aef5689b2':'34b1f76f3987ebbc70b3e36a829a3da8';var w=m?300:728;var h=m?250:90;injectAds(el,'<scr'+'ipt>atOptions = {"key" : "'+k+'","format" : "iframe","height" : '+h+',"width" : '+w+',"params" : {}};</scr'+'ipt><scr'+'ipt src="https://www.highrevenueformat.com/'+k+'/invoke.js"></scr'+'ipt>');})();</script>
 <script src="../post-layout.js?v=11"></script>
-<script src="../update-check.js?v=5"></script>
+<script src="../update-check.js?v=6"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.0/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.0/firebase-database-compat.js"></script>
 <script src="../firebase-config.js?v=1"></script>
 <script>if(typeof firebase!=='undefined'&&firebase.initializeApp)firebase.initializeApp(firebaseConfig);</script>
 <script src="../views.js?v=3"></script>
-<script>if(typeof ViewCounter!=='undefined'){ViewCounter.increment('${esc(d.slug)}').then(function(v){var el=document.getElementById('viewCount');if(el)el.textContent=v+' visualizações';});}</script>
+<script>if(typeof ViewCounter!=='undefined'){ViewCounter.increment(${jsStr(d.slug || '')}).then(function(v){var el=document.getElementById('viewCount');if(el)el.textContent=v+' visualizações';});}</script>
 <script src="https://pl31351577.profitableratecpmnetwork.com/46/04/6d/46046d022371bbd4585223cb2b632439.js"></script>
 </body></html>`;
 }
 
-main().catch(e => { console.error('ERROR:', e.message); process.exit(1); });
+if (require.main === module) {
+  main().catch(e => { console.error('ERROR:', e.message); process.exit(1); });
+}
+
+module.exports = { buildPostHTML, buildBloggerHTML, materializeDataImage, materializeImages, resolveCapa, safeFileSlug };
